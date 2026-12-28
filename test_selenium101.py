@@ -46,7 +46,6 @@ def driver(request):
     browser_driver.maximize_window()
 
     yield browser_driver
-
     browser_driver.quit()
 
 
@@ -95,4 +94,112 @@ def test_slider(driver):
 
     wait.until(
         EC.element_to_be_clickable(
-    
+            (By.LINK_TEXT, "Drag & Drop Sliders")
+        )
+    ).click()
+
+    slider = wait.until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "#slider3 input")
+        )
+    )
+
+    output = wait.until(
+        EC.visibility_of_element_located(
+            (By.ID, "rangeSuccess")
+        )
+    )
+
+    # Set slider to minimum
+    slider.send_keys(Keys.HOME)
+
+    target = 95
+
+    # Move slider dynamically
+    for _ in range(110):
+        current = int(slider.get_attribute("value"))
+
+        if current == target:
+            break
+
+        if current < target:
+            slider.send_keys(Keys.ARROW_RIGHT)
+        else:
+            slider.send_keys(Keys.ARROW_LEFT)
+
+    actual_value = int(slider.get_attribute("value"))
+
+    assert actual_value == target, (
+        f"Expected slider value 95, got {actual_value}"
+    )
+
+    wait.until(
+        lambda d: output.text.strip() == "95"
+    )
+
+    assert output.text.strip() == "95"
+
+
+# TEST SCENARIO 3 - INPUT FORM SUBMIT
+
+def test_input_form(driver):
+    driver.get(URL)
+    wait = WebDriverWait(driver, 20)
+
+    wait.until(
+        EC.element_to_be_clickable(
+            (By.LINK_TEXT, "Input Form Submit")
+        )
+    ).click()
+
+    submit = wait.until(
+        EC.element_to_be_clickable(
+            (By.CSS_SELECTOR, "button[type='submit']")
+        )
+    )
+
+    # Submit empty form
+    submit.click()
+
+    name_field = driver.find_element(By.NAME, "name")
+
+    error_message = driver.execute_script(
+        "return arguments[0].validationMessage;",
+        name_field
+    )
+
+    assert error_message in [
+        "Please fill in this field.",
+        "Please fill out this field."
+    ]
+
+    # Fill form
+    driver.find_element(By.NAME, "name").send_keys("Payal Chavan")
+    driver.find_element(By.ID, "inputEmail4").send_keys("payal@example.com")
+    driver.find_element(By.NAME, "password").send_keys("Test@12345")
+    driver.find_element(By.NAME, "company").send_keys("Test Company")
+    driver.find_element(By.NAME, "website").send_keys("https://example.com")
+
+    Select(
+        driver.find_element(By.NAME, "country")
+    ).select_by_visible_text("United States")
+
+    driver.find_element(By.NAME, "city").send_keys("New York")
+    driver.find_element(By.NAME, "address_line1").send_keys("123 Main Street")
+    driver.find_element(By.NAME, "address_line2").send_keys("Apartment 5")
+    driver.find_element(By.ID, "inputState").send_keys("New York")
+    driver.find_element(By.NAME, "zip").send_keys("10001")
+
+    # Submit completed form
+    submit.click()
+
+    success_message = wait.until(
+        EC.visibility_of_element_located(
+            (By.CSS_SELECTOR, ".success-msg")
+        )
+    ).text
+
+    assert (
+        "Thanks for contacting us, we will get back to you shortly."
+        in success_message
+    )
