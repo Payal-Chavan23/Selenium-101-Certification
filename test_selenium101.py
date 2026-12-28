@@ -10,9 +10,12 @@ URL = "https://www.testmuai.com/selenium-playground/"
 GRID = "https://hub.lambdatest.com/wd/hub"
 
 
-@pytest.fixture(params=["chrome", "firefox"])
+@pytest.fixture(params=[
+    ("chrome", "Windows 10"),
+    ("firefox", "macOS Ventura")
+])
 def driver(request):
-    browser = request.param
+    browser, operating_system = request.param
 
     if browser == "chrome":
         options = webdriver.ChromeOptions()
@@ -22,7 +25,7 @@ def driver(request):
     options.set_capability("LT:Options", {
         "username": os.environ["LT_USERNAME"],
         "accessKey": os.environ["LT_ACCESS_KEY"],
-        "platformName": "Windows 10",
+        "platformName": operating_system,
         "build": "Selenium 101 Certification",
         "name": request.node.name,
         "video": True,
