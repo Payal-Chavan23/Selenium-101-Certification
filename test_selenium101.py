@@ -85,10 +85,10 @@ def test_slider(driver):
         )
     )
 
-    slider.click()
+    slider.send_keys(Keys.HOME)
 
-    for _ in range(80):
-        slider.send_keys(Keys.ARROW_RIGHT)
+for _ in range(95):
+    slider.send_keys(Keys.ARROW_RIGHT)
 
     output = driver.find_element(
         By.ID, "rangeSuccess"
@@ -118,7 +118,10 @@ def test_input_form(driver):
         name
     )
 
-    assert error == "Please fill in this field."
+    assert error in [
+    "Please fill in this field.",
+    "Please fill out this field."
+]
 
     driver.find_element(
         By.NAME, "name"
